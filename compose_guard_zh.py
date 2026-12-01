@@ -137,7 +137,7 @@ def corpus_grams():
     return grams
 
 
-def do_seed():
+def do_seed(source=None):
     recent = load_jsonl(HISTORY, 6)
     seed = {}
     for axis, values in AXES.items():
@@ -148,14 +148,16 @@ def do_seed():
             pool2 = [v for v in pool if v not in used_topic] or pool
             pool = pool2
         seed[axis] = random.SystemRandom().choice(pool)
+    if source:
+        seed["source"] = source
     seed["_status"] = "seeded"
     with HISTORY.open("a", encoding="utf-8") as f:
         f.write(json.dumps(seed, ensure_ascii=False) + "\n")
     return seed
 
 
-def cmd_seed():
-    print(json.dumps(do_seed(), ensure_ascii=False, indent=2))
+def cmd_seed(source=None):
+    print(json.dumps(do_seed(source), ensure_ascii=False, indent=2))
 
 
 def candidates(n=6, tier="all"):
@@ -336,8 +338,8 @@ def cmd_stats():
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a == ["seed"]:
-        cmd_seed()
+    if a and a[0] == "seed":
+        cmd_seed(a[1] if len(a) > 1 else None)
     elif a and a[0] == "pick":
         tier = a[2] if len(a) > 2 else "all"
         sys.exit(cmd_pick(int(a[1]) if len(a) > 1 else 6, tier))
